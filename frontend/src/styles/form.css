@@ -1,0 +1,173 @@
+/* App wrapper centered with full-page alignment */
+body {
+    margin: 0;
+    background-color: #e9eff6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  
+  .app-wrapper {
+    max-width: 900px;
+    width: 100%;
+    margin: auto;
+    padding: 2rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f4f8;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  
+  /* Header/Footer Styling */
+  header, footer {
+    background-color: #518ac0;
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    text-align: center;
+  }
+  
+  header h1 {
+    font-size: 1.4rem; /* Reduced heading size */
+    margin: 0;
+  }
+  
+  footer {
+    margin-top: 2rem;
+    font-size: 0.9rem;
+  }
+  
+  /* Form section layout */
+  main {
+    padding: 2rem 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  /* Step title */
+  h2 {
+    color: #003366;
+    font-size: 1.2rem;
+    margin-bottom: 1.2rem;
+    font-weight: 500;
+  }
+  
+  /* Form container style */
+  .form-step {
+    background-color: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 850px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  /* Input grid layout */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+  
+  /* Inputs & selects with smooth styling */
+  input, select {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fff;
+    transition: border-color 0.2s ease;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  input:focus, select:focus {
+    border-color: #518ac0;
+    outline: none;
+  }
+  
+  /* Button area */
+  .form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+  
+  /* Buttons */
+  button {
+    padding: 0.8rem 1.6rem;
+    font-size: 1rem;
+    background-color: #003366;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  button:hover {
+    background-color: #0055aa;
+  }
+  
+  /* Two-input row for First & Last Name */
+  .dual-input {
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .dual-input input {
+    flex: 1;
+  }
+  
+  /* Gender radio button group */
+  .gender-group {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+/* Soft blue-matching border */
+.gender-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #518ac0; /* MATCHES YOUR FORM */
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: 0.25s ease;
+  background: white;
+  user-select: none;
+  color: #003366;
+}
+
+/* Soft, non-bright hover */
+.gender-option:hover {
+  background: #e3edf7; /* very light blue */
+}
+
+/* Match selected button to form theme */
+.gender-option.selected {
+  background: #518ac0; /* SAME AS HEADER FOOTER */
+  color: white;
+  border-color: #003366; /* matches button color */
+}
+
+/* Hide radio input */
+.gender-option input {
+  display: none;
+}
+
+/* Icon size stays the same */
+.gender-icon {
+  font-size: 18px;
+}
