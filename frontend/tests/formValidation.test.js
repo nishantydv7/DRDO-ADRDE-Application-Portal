@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {citiesFor,validateDetails,validateFiles,MAX_FILE,MAX_MARKSHEETS,stateCityMap} from "../src/utils/formValidation.js";
+const valid={firstName:"Test",lastName:"Applicant",dob:"2005-01-01",email:"test@example.invalid",phone:"0000000000",gender:"Other",address:"Demo address",state:"Madhya Pradesh",city:"Sagar",pincode:"470001",college:"Demo College",course:"B.Tech",currentYear:"Fourth Year",graduationYear:"2027",cgpa:"8.0"};
+test("valid details",()=>assert.deepEqual(validateDetails(valid),{}));
+test("required fields",()=>assert.equal(Object.keys(validateDetails({})).length,15));
+test("bad phone email PIN cgpa DOB",()=>{const e=validateDetails({...valid,phone:"123",email:"a@",pincode:"12",cgpa:"10.1",dob:"2999-01-01"});for(const key of ["phone","email","pincode","cgpa","dob"])assert.ok(e[key]);});
+test("state city mismatch and other fields",()=>{assert.ok(validateDetails({...valid,state:"Delhi"}).city);const e=validateDetails({...valid,city:"Other",course:"Other"});assert.ok(e.customCity);assert.ok(e.customCourse);});
+test("all states/UTs include manual city",()=>{assert.equal(Object.keys(stateCityMap).length,37);for(const state of Object.keys(stateCityMap))assert.ok(citiesFor(state).includes("Other"));});
+test("file validations",()=>{assert.equal(validateFiles([{type:"application/pdf",size:100}]),"");assert.ok(validateFiles([]));assert.ok(validateFiles([{type:"text/plain",size:100}]));assert.ok(validateFiles([{type:"application/pdf",size:MAX_FILE+1}]));assert.ok(validateFiles(Array(MAX_MARKSHEETS+1).fill({type:"application/pdf",size:100}),true));});

@@ -54,7 +54,7 @@ router.post('/submit-form', upload.fields([
 
     await formData.save();
 
-    res.json({ success: true, message: "Application submitted successfully!" });
+    res.json({ success: true, message: "Application submitted successfully!", applicationId: formData._id.toString() });
   } catch (err) {
     console.error("❌ Error saving application:", err);
     res.status(500).json({ success: false, message: "Server error. Please try again later." });

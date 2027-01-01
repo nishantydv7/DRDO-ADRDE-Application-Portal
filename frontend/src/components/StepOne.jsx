@@ -1,240 +1,65 @@
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
+import { stateCityMap, citiesFor, validateDetails } from "../utils/formValidation";
 
-const stateCityMap = {
-  Maharashtra: ["Mumbai", "Pune", "Nagpur"],
-  Karnataka: ["Bengaluru", "Mysuru", "Hubli"],
-  UttarPradesh: ["Lucknow", "Kanpur", "Agra"],
-  TamilNadu: ["Chennai", "Coimbatore", "Madurai"],
-  Delhi: ["New Delhi"],
-  Other: ["Other"],
-};
+function Field({name,label,error,children,wide=false}) {
+  return <div className={`field ${wide?"wide":""}`}>
+    <label htmlFor={name}>{label} <span className="required" aria-hidden="true">*</span></label>
+    {children}
+    {error && <p className="field-error" id={name+"-error"}>{error}</p>}
+  </div>;
+}
 
-const StepOne = ({ formData, setFormData, nextStep }) => {
-  const [localData, setLocalData] = useState(formData);
-  const [cities, setCities] = useState([]);
-
-  useEffect(() => {
-    const selectedCities = stateCityMap[localData.state] || [];
-    setCities(selectedCities);
-  }, [localData.state]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    if ((name === "phone" || name === "cgpa") && !/^\d*\.?\d*$/.test(value)) return;
-    if (name === "pincode" && !/^\d{0,6}$/.test(value)) return;
-
-    setLocalData((prev) => ({ ...prev, [name]: value }));
+export default function StepOne({formData,setFormData,nextStep}) {
+  const [errors,setErrors] = useState({});
+  const formRef=useRef(null);
+  const change = e => {
+    const {name,value}=e.target;
+    setFormData(prev => {
+      const next={...prev,[name]:value};
+      if(name==="state"){next.city="";next.customCity="";}
+      if(name==="city" && value!=="Other")next.customCity="";
+      if(name==="course" && value!=="Other")next.customCourse="";
+      return next;
+    });
+    setErrors(prev=>{const next={...prev};delete next[name];if(name==="state"){delete next.city;delete next.customCity;}if(name==="city")delete next.customCity;if(name==="course")delete next.customCourse;return next;});
   };
-
-  const handleNext = () => {
-    const requiredFields = [
-      "firstName", "lastName", "dob", "email", "phone", "gender", "address",
-      "college", "course", "currentYear", "graduationYear", "cgpa",
-      "state", "city", "pincode"
-    ];
-
-    for (let field of requiredFields) {
-      if (
-        !localData[field] ||
-        (field === "city" && localData.city === "Other" && !localData.customCity) ||
-        (field === "course" && localData.course === "Other" && !localData.customCourse)
-      ) {
-        alert("Please fill all required fields before continuing.");
-        return;
-      }
-    }
-
-    setFormData(localData);
+  const props = name=>({id:name,name,value:formData[name]||"",onChange:change,required:true,"aria-invalid":!!errors[name],"aria-describedby":errors[name]?name+"-error":undefined});
+  const input=(name,label,extra={},wide=false)=><Field key={name} name={name} label={label} error={errors[name]} wide={wide}><input {...props(name)} {...extra}/></Field>;
+  const select=(name,label,options,extra={})=><Field key={name} name={name} label={label} error={errors[name]}><select {...props(name)} {...extra}><option value="">Select {label.toLowerCase()}</option>{options.map(v=><option value={v} key={v}>{v}</option>)}</select></Field>;
+  function submit(e){
+    e.preventDefault();
+    const found=validateDetails(formData);
+    setErrors(found);
+    if(Object.keys(found).length){const el=formRef.current?.querySelector(`[name="${Object.keys(found)[0]}"]`);el?.focus();return;}
     nextStep();
-  };
-
-  return (
-    <div className="form-step">
-      <h2>Step 1: Personal & Academic Details</h2>
-      <div className="form-grid">
-        <div className="dual-input">
-          <input
-            name="firstName"
-            placeholder="First Name"
-            onChange={handleChange}
-            value={localData.firstName || ""}
-          />
-          <input
-            name="lastName"
-            placeholder="Last Name"
-            onChange={handleChange}
-            value={localData.lastName || ""}
-          />
-        </div>
-        <input
-  type="date"
-  name="dob"
-  onChange={handleChange}
-  value={localData.dob || ""}
-/>
-
-
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          onChange={handleChange}
-          value={localData.email || ""}
-        />
-
-        <input
-          name="phone"
-          placeholder="Phone Number"
-          onChange={handleChange}
-          value={localData.phone || ""}
-        />
-
-        <div className="gender-group">
-  {[
-    { label: "Male", icon: "♂" },
-    { label: "Female", icon: "♀" },
-    { label: "Other", icon: "⚧" }
-  ].map((g) => (
-    <label
-      key={g.label}
-      className={`gender-option ${
-        localData.gender === g.label ? "selected" : ""
-      }`}
-    >
-      <span className="gender-icon">{g.icon}</span>
-      {g.label}
-      <input
-        type="radio"
-        name="gender"
-        value={g.label}
-        checked={localData.gender === g.label}
-        onChange={handleChange}
-      />
-    </label>
-  ))}
-</div>
-
-
-        <input
-          name="address"
-          placeholder="Address"
-          onChange={handleChange}
-          value={localData.address || ""}
-        />
-
-        <select
-          name="state"
-          onChange={handleChange}
-          value={localData.state || ""}
-        >
-          <option value="">Select State</option>
-          {Object.keys(stateCityMap).map((state) => (
-            <option key={state} value={state}>
-              {state}
-            </option>
-          ))}
-        </select>
-
-        <select
-          name="city"
-          onChange={handleChange}
-          value={localData.city || ""}
-        >
-          <option value="">Select City</option>
-          {cities.map((city) => (
-            <option key={city} value={city}>
-              {city}
-            </option>
-          ))}
-        </select>
-
-        {localData.city === "Other" && (
-          <input
-            name="customCity"
-            placeholder="Enter Custom City"
-            onChange={handleChange}
-            value={localData.customCity || ""}
-          />
-        )}
-
-        <input
-          name="pincode"
-          placeholder="Pincode"
-          onChange={handleChange}
-          value={localData.pincode || ""}
-        />
-
-        <input
-          name="college"
-          placeholder="College Name"
-          onChange={handleChange}
-          value={localData.college || ""}
-        />
-
-        <select
-          name="course"
-          onChange={handleChange}
-          value={localData.course || ""}
-        >
-          <option value="">Select Course</option>
-          <option value="B.Tech">B.Tech</option>
-          <option value="M.Tech">M.Tech</option>
-          <option value="B.Sc">B.Sc</option>
-          <option value="M.Sc">M.Sc</option>
-          <option value="Other">Other</option>
-        </select>
-
-        {localData.course === "Other" && (
-          <input
-            name="customCourse"
-            placeholder="Enter Custom Course"
-            onChange={handleChange}
-            value={localData.customCourse || ""}
-          />
-        )}
-
-        <select
-          name="currentYear"
-          onChange={handleChange}
-          value={localData.currentYear || ""}
-        >
-          <option value="">Current Year of Course</option>
-          <option value="First Year">First Year</option>
-          <option value="Second Year">Second Year</option>
-          <option value="Third Year">Third Year</option>
-          <option value="Fourth Year">Fourth Year</option>
-        </select>
-
-        <select
-          name="graduationYear"
-          onChange={handleChange}
-          value={localData.graduationYear || ""}
-        >
-          <option value="">Year of Graduation</option>
-          {Array.from({ length: 10 }, (_, i) => {
-            const year = new Date().getFullYear() + i;
-            return (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            );
-          })}
-        </select>
-
-        <input
-          name="cgpa"
-          placeholder="CGPA"
-          onChange={handleChange}
-          value={localData.cgpa || ""}
-        />
-      </div>
-
-      <div className="form-buttons">
-        <button onClick={handleNext}>Next</button>
-      </div>
-    </div>
-  );
-};
-
-export default StepOne;
+  }
+  const now=new Date(), today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  return <form ref={formRef} className="form-step" noValidate onSubmit={submit}>
+    <div className="step-heading"><h2 id="step-title" tabIndex={-1}>Personal &amp; academic details</h2><p>All fields marked with * are required. Use fictional details only.</p></div>
+    {Object.keys(errors).length>0&&<p className="error-box" role="alert">Please correct the highlighted fields before continuing.</p>}
+    <section aria-labelledby="personal-heading"><h3 id="personal-heading">Personal details</h3><div className="form-grid">
+      {input("firstName","First name",{autoComplete:"off",placeholder:"e.g. Test"})}
+      {input("lastName","Last name",{autoComplete:"off",placeholder:"e.g. Applicant"})}
+      {input("dob","Date of birth",{type:"date",max:today})}
+      <fieldset className="field gender-field"><legend>Gender <span className="required" aria-hidden="true">*</span></legend><div className="gender-group">{["Male","Female","Other"].map(g=><label className="gender-option" key={g}><input type="radio" name="gender" value={g} checked={formData.gender===g} onChange={change} required aria-invalid={!!errors.gender} aria-describedby={errors.gender?"gender-error":undefined}/>{g}</label>)}</div>{errors.gender&&<p className="field-error" id="gender-error">{errors.gender}</p>}</fieldset>
+      {input("email","Email",{type:"email",autoComplete:"off",placeholder:"test@example.invalid"})}
+      {input("phone","Phone number",{type:"tel",inputMode:"numeric",maxLength:10,autoComplete:"off",placeholder:"10 digits"})}
+    </div></section>
+    <section aria-labelledby="address-heading"><h3 id="address-heading">Address</h3><div className="form-grid">
+      {input("address","Address",{autoComplete:"off",placeholder:"Example address"},true)}
+      {select("state","State / UT",Object.keys(stateCityMap).sort((a,b)=>a==="Other"?1:b==="Other"?-1:a.localeCompare(b)))}
+      {select("city","City",citiesFor(formData.state),{disabled:!formData.state})}
+      {formData.city==="Other"&&input("customCity","Other city",{placeholder:"Enter city"})}
+      {input("pincode","PIN code",{inputMode:"numeric",maxLength:6,placeholder:"6 digits"})}
+    </div></section>
+    <section aria-labelledby="academic-heading"><h3 id="academic-heading">Academic details</h3><div className="form-grid">
+      {input("college","College name",{autoComplete:"off",placeholder:"Example College"},true)}
+      {select("course","Course",["B.Tech","M.Tech","B.Sc","M.Sc","Other"])}
+      {formData.course==="Other"&&input("customCourse","Other course",{placeholder:"Enter course"})}
+      {select("currentYear","Current year",["First Year","Second Year","Third Year","Fourth Year"])}
+      {select("graduationYear","Graduation year",Array.from({length:10},(_,i)=>String(now.getFullYear()+i)))}
+      {input("cgpa","CGPA",{inputMode:"decimal",placeholder:"0–10"})}
+    </div></section>
+    <div className="form-buttons"><button type="submit">Next: Documents <span aria-hidden="true">→</span></button></div>
+  </form>;
+}
